@@ -147,28 +147,3 @@ when the running page has older code than the checkout.
   Dependabot proposes updates weekly with the same 14-day cooldown.
 - Decisions: [docs/DECISIONS.md](docs/DECISIONS.md). Gotchas met on the way:
   [docs/learnings.md](docs/learnings.md).
-
-## Experience Gained
-
-- A log-ingestion pipeline over 1.97 GB of Claude Code session transcripts (58 files, four
-  projects) in one pass of about 7 s, about 0.2 s a board once warm (a per-file memo keyed by the
-  file's identity, size and time), with a byte prefilter before JSON parsing and records copied
-  across continued sessions counted once.
-- An idempotent sources-to-cards derivation with content-derived, versioned ids. A test moves a doc
-  from the root into a sub-project and proves all of its cards keep their ids; a routing test
-  proves every session card lands on exactly one of the configured boards. Its reader of the
-  owner's chat answers was calibrated on 525 real asks and replayed over the live board before it
-  shipped (33 of 904 cards moved, each read by hand).
-- Guards each proven by a test that failed first (about 280 tests added over seven PRs, each PR's
-  red run in its description), among them the id rule, the collapse floor that writes nothing,
-  a gh outage that freezes PRs instead of refusing the sync, and the page's Host and same-origin
-  checks.
-- A localhost web app hardened against DNS rebinding, cross-site writes and XSS (Host allowlist,
-  Origin and Sec-Fetch-Site checks, a strict Content-Security-Policy, no third-party JavaScript),
-  checked in a real browser, which caught a bug the 80 tests had missed.
-- A supply-chain cooldown on every dependency: uv resolves only releases at least 14 days old,
-  and Dependabot proposes updates with the same cooldown.
-- A privacy gate over 3 kinds of personal identifier (Windows paths included): the files on every
-  CI run, every commit's added lines, messages and authors before each push, and a PR's text in CI.
-- CI on Linux, Windows and macOS through GitHub Actions, with third-party actions pinned to full
-  commit SHAs and a read-only token.
